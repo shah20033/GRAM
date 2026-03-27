@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kamolon Osh – 1 yillik gramovka tizimi</title>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --panel-2: #f1f5f9;
+      --line: #dbe4ee;
+      --line-2: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #16a34a;
+      --green-2: #22c55e;
+      --blue: #2563eb;
+      --blue-2: #60a5fa;
+      --amber: #d97706;
+      --red: #dc2626;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(37,99,235,.08), transparent 18%),
+        radial-gradient(circle at top left, rgba(34,197,94,.08), transparent 18%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+    }
+    .app { max-width: 1500px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    .login-wrap {
+      min-height: calc(100vh - 36px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .login-top {
+      padding: 28px 28px 18px;
+      background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+      border-bottom: 1px solid var(--line);
+    }
+    .login-top h1 { font-size: 30px; font-weight: 900; margin-bottom: 8px; }
+    .login-top p { color: var(--muted); line-height: 1.6; }
+    .login-body { padding: 24px 28px 28px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 8px; color: var(--muted); }
+    .field input, .field select {
+      width: 100%;
+      border: 1px solid var(--line-2);
+      border-radius: 14px;
+      padding: 14px 14px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: .18s ease;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+    }
+    .login-info {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .brand h2 { font-size: 30px; font-weight: 900; }
+    .brand p { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+    .top-actions, .row, .pill-row, .sheet-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .btn, .btn-soft, .btn-danger, .btn-blue {
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+    .btn { background: linear-gradient(135deg, var(--green), var(--green-2)); color: #fff; }
+    .btn-blue { background: linear-gradient(135deg, var(--blue), var(--blue-2)); color: #fff; }
+    .btn-soft { background: #fff; border-color: var(--line); color: var(--text); }
+    .btn-danger { background: #fff1f2; border-color: #fecdd3; color: var(--red); }
+    .btn:hover, .btn-soft:hover, .btn-danger:hover, .btn-blue:hover, .card-btn:hover, .month-chip:hover, .mini-action:hover { transform: translateY(-1px); }
+
+    .crumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 14px 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      margin-bottom: 16px;
+    }
+    .crumbs button, .crumbs span {
+      background: transparent;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .crumbs button { cursor: pointer; color: var(--text); }
+    .crumbs .current { color: var(--green); }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeUp .22s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-body { padding: 22px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff, #f8fbff 60%, #f0fdf4);
+      min-height: 240px;
+    }
+    .hero-card h3 { font-size: 32px; font-weight: 900; line-height: 1.2; margin-bottom: 10px; }
+    .hero-card p { color: var(--muted); line-height: 1.7; font-size: 15px; }
+    .hero-mini {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 12px;
+    }
+    .mini-stat {
+      padding: 16px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .mini-stat span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .mini-stat strong { font-size: 23px; font-weight: 900; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .section-head h3 { font-size: 28px; font-weight: 900; }
+    .section-head p { margin-top: 6px; color: var(--muted); line-height: 1.55; font-size: 14px; }
+
+    .stats-grid, .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .stat-card, .branch-card, .category-card, .security-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .stat-card span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .stat-card strong { font-size: 28px; font-weight: 900; }
+    .card-btn { width: 100%; background: transparent; border: none; text-align: left; cursor: pointer; }
+    .card-title { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+    .card-desc { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 14px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .sheet-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #fcfdff;
+    }
+    .sheet-top h4 { font-size: 24px; font-weight: 900; }
+    .sheet-top p { margin-top: 4px; color: var(--muted); font-size: 13px; }
+
+    .month-selector {
+      padding: 18px 20px 10px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    .month-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .month-chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 12px 10px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .month-chip.active {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--blue);
+    }
+
+    .table-area { overflow: auto; max-height: 540px; }
+    table { width: 100%; min-width: 1380px; border-collapse: collapse; }
+    th, td { padding: 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { background: #f8fafc; position: sticky; top: 0; z-index: 5; font-size: 13px; color: var(--text); font-weight: 900; text-align: left; }
+    tbody tr:hover td { background: #fbfdff; }
+    .cell-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      outline: none;
+      font-size: 14px;
+    }
+    .cell-input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(37,99,235,.10); }
+    .readonly-cell { background: #f0fdf4; border-color: #bbf7d0; font-weight: 900; color: #166534; }
+    .percent-cell { background: #eff6ff; border-color: #bfdbfe; font-weight: 900; color: #1d4ed8; }
+    .row-num { width: 62px; text-align: center; color: var(--muted); font-weight: 900; }
+
+    .footer-summary {
+      padding: 18px 20px 20px;
+      border-top: 1px solid var(--line);
+      background: #fcfdff;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .sum-box {
+      padding: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .sum-box span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .sum-box strong { font-size: 24px; font-weight: 900; }
+
+    .excel-view { padding: 18px 20px 20px; border-top: 1px solid var(--line); background: #fff; }
+    .excel-view h5 { font-size: 19px; font-weight: 900; margin-bottom: 12px; }
+    .excel-mini { overflow: auto; border: 1px solid var(--line); border-radius: 18px; }
+
+    .security-card h4 { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+    .security-card p { color: var(--muted); line-height: 1.6; margin-bottom: 14px; font-size: 14px; }
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .month-code-box {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .month-code-box label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+    .month-code-box input {
+      width: 100%;
+      border: 1px solid var(--line-2);
+      border-radius: 12px;
+      padding: 10px 11px;
+      font-size: 14px;
+      font-weight: 800;
+      outline: none;
+      background: #fff;
+    }
+
+    .mini-action {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 40;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 18px;
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      color: white;
+      box-shadow: 0 18px 35px rgba(37,99,235,.18);
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+
+    @media (max-width: 1100px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      body { padding: 12px; }
+      .brand h2, .login-top h1 { font-size: 24px; }
+      .hero-mini { grid-template-columns: 1fr; }
+      .footer-summary { grid-template-columns: 1fr 1fr; }
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .topbar, .crumbs, #branchesView, #sectionsView, .sheet-actions, .month-selector, .security-panel, .fab { display: none !important; }
+      .view { display: none !important; }
+      #templateView.active { display: block !important; }
+      .panel, .sum-box, .stat-card { border: 1px solid #ccc; box-shadow: none; }
+      th { background: #f1f5f9 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section id="loginScreen" class="login-wrap">
+      <div class="login-card">
+        <div class="login-top">
+          <h1>Kamolon Osh Tizimi</h1>
+          <p>1 yillik gramovka nazorati. Filiallar, oylar, Zal va Dostavka bo'yicha alohida yoziladi. Kirish kodi va oylik kodlar bilan himoyalangan.</p>
+        </div>
+        <div class="login-body">
+          <div class="login-info">
+            <b>Asosiy kirish kodi:</b> SHAHZOD<br>
+            Tizimda oylik qo'shimcha kodlar ham bor. Kodlar ichkarida saqlanadi va o'zgartiriladi.
+          </div>
+          <div class="field">
+            <label>Asosiy kirish kodi</label>
+            <input id="masterCodeInput" type="password" placeholder="SHAHZOD" />
+          </div>
+          <div class="field">
+            <label>Oy bo'yicha kirish kodi</label>
+            <input id="monthCodeInput" type="password" placeholder="Masalan: 2026-03 kodi" />
+          </div>
+          <div class="row" style="justify-content:space-between; margin-top:6px;">
+            <button class="btn-blue" id="loginBtn">Tizimga kirish</button>
+            <button class="btn-soft" id="showHintBtn">Joriy oy kodi</button>
+          </div>
+          <div id="loginMessage" style="margin-top:14px; color: var(--red); font-weight:800;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mainApp" class="hidden">
+      <header class="topbar">
+        <div class="brand">
+          <h2>Kamolon Osh 1 yillik Gramovka Paneli</h2>
+          <p>Oq fonli, tushunarli, tizimli va uzoq muddat ishlashga mo'ljallangan boshqaruv paneli.</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn-soft" id="backBtn" style="display:none;">⬅ Orqaga</button>
+          <button class="btn-soft" id="logoutBtn">Chiqish</button>
+          <button class="btn-soft" id="jsonBtn">JSON yuklab olish</button>
+          <button class="btn-blue" id="pdfBtn">PDF yuklab olish</button>
+        </div>
+      </header>
+
+      <nav class="crumbs" id="breadcrumbs"></nav>
+
+      <section id="branchesView" class="view active"></section>
+      <section id="sectionsView" class="view"></section>
+      <section id="templateView" class="view"></section>
+    </section>
+  </div>
+
+  <button class="fab hidden" id="quickPdfBtn">📄 PDF</button>
+
+  <script>
+    const BRANCHES = [
+      'Kamolon Osh Labzak',
+      'Kamolon Osh Parkentiskiy',
+      'Kamolon Osh Drujba',
+      'Kamolon Osh Gulzor'
+    ];
+
+    const CATEGORIES = ['Zal', 'Dostavka'];
+
+    const DISHES = ['Toy Osh', 'Samarqand Osh', 'Choyhona Osh', 'Buxoro Osh', 'Devzira Osh'];
+
+    const MONTHS = [
+      { key: '01', label: 'Yanvar' },
+      { key: '02', label: 'Fevral' },
+      { key: '03', label: 'Mart' },
+      { key: '04', label: 'Aprel' },
+      { key: '05', label: 'May' },
+      { key: '06', label: 'Iyun' },
+      { key: '07', label: 'Iyul' },
+      { key: '08', label: 'Avgust' },
+      { key: '09', label: 'Sentabr' },
+      { key: '10', label: 'Oktabr' },
+      { key: '11', label: 'Noyabr' },
+      { key: '12', label: 'Dekabr' }
+    ];
+
+    const STORAGE_KEY = 'kamolon_osh_year_system_v3';
+    const SESSION_KEY = 'kamolon_osh_logged_in_v1';
+    const MASTER_CODE = 'SHAHZOD';
+
+    const now = new Date();
+    const CURRENT_YEAR = now.getFullYear();
+    const currentMonthKey = String(now.getMonth() + 1).padStart(2, '0');
+
+    const state = {
+      currentBranch: null,
+      currentCategory: null,
+      currentYear: CURRENT_YEAR,
+      currentMonth: currentMonthKey,
+      data: loadData(),
+      saveTimer: null,
+      lastSavedText: '-',
+      sessionLogged: sessionStorage.getItem(SESSION_KEY) === 'yes'
+    };
+
+    const loginScreen = document.getElementById('loginScreen');
+    const mainApp = document.getElementById('mainApp');
+    const quickPdfBtn = document.getElementById('quickPdfBtn');
+    const branchesView = document.getElementById('branchesView');
+    const sectionsView = document.getElementById('sectionsView');
+    const templateView = document.getElementById('templateView');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    const backBtn = document.getElementById('backBtn');
+    const jsonBtn = document.getElementById('jsonBtn');
+    const pdfBtn = document.getElementById('pdfBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginBtn = document.getElementById('loginBtn');
+    const showHintBtn = document.getElementById('showHintBtn');
+
+    function defaultMonthCodes() {
+      return {
+        '01': 'JAN2026',
+        '02': 'FEB2026',
+        '03': 'MAR2026',
+        '04': 'APR2026',
+        '05': 'MAY2026',
+        '06': 'JUN2026',
+        '07': 'JUL2026',
+        '08': 'AUG2026',
+        '09': 'SEP2026',
+        '10': 'OCT2026',
+        '11': 'NOV2026',
+        '12': 'DEC2026'
+      };
+    }
+
+    function createRows() {
+      return DISHES.map((dish, index) => ({
+        id: crypto.randomUUID(),
+        sana: new Date().toISOString().slice(0, 10),
+        nomi: dish,
+        gusht: '',
+        guruch: '',
+        umumiy: '',
+        gushtFoiz: '',
+        guruchFoiz: '',
+        izoh: index === 0 ? 'Standart boshlang\'ich qator' : ''
+      }));
+    }
+
+    function createDefaultData() {
+      const payload = {
+        settings: {
+          monthCodes: defaultMonthCodes(),
+          years: [CURRENT_YEAR],
+          createdAt: new Date().toISOString()
+        },
+        records: {}
+      };
+
+      BRANCHES.forEach(branch => {
+        payload.records[branch] = {};
+        CATEGORIES.forEach(category => {
+          payload.records[branch][category] = {};
+          payload.settings.years.forEach(year => {
+            payload.records[branch][category][year] = {};
+            MONTHS.forEach(month => {
+              payload.records[branch][category][year][month.key] = createRows();
+            });
+          });
+        });
+      });
+      return payload;
+    }
+
+    function ensureStructure(data) {
+      if (!data.settings) data.settings = { monthCodes: defaultMonthCodes(), years: [CURRENT_YEAR] };
+      if (!data.settings.monthCodes) data.settings.monthCodes = defaultMonthCodes();
+      if (!Array.isArray(data.settings.years) || !data.settings.years.length) data.settings.years = [CURRENT_YEAR];
+      if (!data.records) data.records = {};
+
+      BRANCHES.forEach(branch => {
+        if (!data.records[branch]) data.records[branch] = {};
+        CATEGORIES.forEach(category => {
+          if (!data.records[branch][category]) data.records[branch][category] = {};
+          data.settings.years.forEach(year => {
+            if (!data.records[branch][category][year]) data.records[branch][category][year] = {};
+            MONTHS.forEach(month => {
+              if (!data.records[branch][category][year][month.key]) {
+                data.records[branch][category][year][month.key] = createRows();
+              }
+            });
+          });
+        });
+      });
+      return data;
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return ensureStructure(JSON.parse(raw));
+      } catch (e) {
+        console.error(e);
+      }
+      const fresh = createDefaultData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    function persistData() {
+      ensureStructure(state.data);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      state.lastSavedText = new Date().toLocaleString('uz-UZ');
+    }
+
+    function autoSave(reRender = false) {
+      clearTimeout(state.saveTimer);
+      state.saveTimer = setTimeout(() => {
+        persistData();
+        if (reRender && state.currentBranch && state.currentCategory) renderTemplate();
+        else refreshLiveSummary();
+      }, 160);
+    }
+
+    function getRows(branch = state.currentBranch, category = state.currentCategory, year = state.currentYear, month = state.currentMonth) {
+      ensureStructure(state.data);
+      return state.data.records[branch][category][year][month];
+    }
+
+    function num(v) { return Number(v || 0); }
+    function safePercent(part, total) { return total > 0 ? ((part / total) * 100).toFixed(1) : '0.0'; }
+
+    function recalcRow(row) {
+      const total = num(row.gusht) + num(row.guruch);
+      row.umumiy = total ? String(total) : '';
+      row.gushtFoiz = total ? safePercent(num(row.gusht), total) : '';
+      row.guruchFoiz = total ? safePercent(num(row.guruch), total) : '';
+    }
+
+    function sanitizeAll() {
+      BRANCHES.forEach(branch => {
+        CATEGORIES.forEach(category => {
+          state.data.settings.years.forEach(year => {
+            MONTHS.forEach(month => {
+              getRows(branch, category, year, month.key).forEach(recalcRow);
+            });
+          });
+        });
+      });
+      persistData();
+    }
+
+    function login() {
+      const master = document.getElementById('masterCodeInput').value.trim().toUpperCase();
+      const monthly = document.getElementById('monthCodeInput').value.trim().toUpperCase();
+      const msg = document.getElementById('loginMessage');
+      const expectedMonthCode = String(state.data.settings.monthCodes[currentMonthKey] || '').toUpperCase();
+
+      if (master !== MASTER_CODE) {
+        msg.textContent = 'Asosiy kirish kodi noto\'g\'ri.';
+        return;
+      }
+      if (monthly !== expectedMonthCode) {
+        msg.textContent = 'Oylik kirish kodi noto\'g\'ri.';
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY, 'yes');
+      state.sessionLogged = true;
+      showMainApp();
+    }
+
+    function showMainApp() {
+      loginScreen.classList.add('hidden');
+      mainApp.classList.remove('hidden');
+      renderBranches();
+      renderBreadcrumbs();
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      state.sessionLogged = false;
+      mainApp.classList.add('hidden');
+      loginScreen.classList.remove('hidden');
+      quickPdfBtn.classList.add('hidden');
+    }
+
+    function renderBreadcrumbs() {
+      const items = [{ label: 'Filiallar', action: goHome, current: !state.currentBranch }];
+      if (state.currentBranch) items.push({ label: state.currentBranch, action: () => openBranch(state.currentBranch), current: !state.currentCategory });
+      if (state.currentCategory) items.push({ label: state.currentCategory, current: true });
+      breadcrumbs.innerHTML = '';
+      items.forEach((item, index) => {
+        const el = document.createElement(item.current ? 'span' : 'button');
+        el.textContent = item.label;
+        if (item.current) el.className = 'current'; else el.addEventListener('click', item.action);
+        breadcrumbs.appendChild(el);
+        if (index < items.length - 1) {
+          const sep = document.createElement('span');
+          sep.textContent = '>';
+          breadcrumbs.appendChild(sep);
+        }
+      });
+    }
+
+    function showView(name) {
+      [branchesView, sectionsView, templateView].forEach(v => v.classList.remove('active'));
+      if (name === 'branches') branchesView.classList.add('active');
+      if (name === 'sections') sectionsView.classList.add('active');
+      if (name === 'template') templateView.classList.add('active');
+      backBtn.style.display = name === 'branches' ? 'none' : 'inline-flex';
+      if (name === 'template') quickPdfBtn.classList.remove('hidden'); else quickPdfBtn.classList.add('hidden');
+      renderBreadcrumbs();
+    }
+
+    function totalSystemSummary() {
+      let rows = 0, meat = 0, rice = 0, total = 0;
+      BRANCHES.forEach(branch => {
+        CATEGORIES.forEach(category => {
+          state.data.settings.years.forEach(year => {
+            MONTHS.forEach(month => {
+              getRows(branch, category, year, month.key).forEach(r => {
+                rows++;
+                meat += num(r.gusht);
+                rice += num(r.guruch);
+                total += num(r.umumiy);
+              });
+            });
+          });
+        });
+      });
+      return { rows, meat, rice, total };
+    }
+
+    function branchSummary(branch) {
+      let meat = 0, rice = 0, total = 0, filled = 0;
+      CATEGORIES.forEach(category => {
+        state.data.settings.years.forEach(year => {
+          MONTHS.forEach(month => {
+            getRows(branch, category, year, month.key).forEach(r => {
+              meat += num(r.gusht);
+              rice += num(r.guruch);
+              total += num(r.umumiy);
+              if (r.gusht || r.guruch) filled++;
+            });
+          });
+        });
+      });
+      return { meat, rice, total, filled };
+    }
+
+    function renderSecurityPanel() {
+      return `
+        <div class="security-card security-panel" style="margin-top:16px;">
+          <h4>Oylik kirish kodlari</h4>
+          <p>Bu kodlar tizimga kirishda ishlatiladi. O'zgartirilsa localStorage ichida saqlanib qoladi. Joriy oy kodi login uchun kerak bo'ladi.</p>
+          <div class="security-grid">
+            ${MONTHS.map(month => `
+              <div class="month-code-box">
+                <label>${month.label}</label>
+                <input value="${escapeHtml(state.data.settings.monthCodes[month.key] || '')}" oninput="updateMonthCode('${month.key}', this.value)" />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBranches() {
+      const totals = totalSystemSummary();
+      branchesView.innerHTML = `
+        <div class="hero">
+          <div class="panel hero-card"><div class="panel-body">
+            <h3>1 yillik gramovka hisobini to'liq tizimlashtirilgan holda yuriting</h3>
+            <p>Har bir filial alohida. Har bir filial ichida <b>Zal</b> va <b>Dostavka</b> alohida. Har oy uchun alohida jadval bor. 5 xil osh turi: <b>Toy Osh</b>, <b>Samarqand Osh</b>, <b>Choyhona Osh</b>, <b>Buxoro Osh</b>, <b>Devzira Osh</b>. Go'sht va guruch yozilishi bilan umumiy og'irlik va foizlar avtomatik chiqadi.</p>
+            <div class="hero-mini">
+              <div class="mini-stat"><span>Jami satrlar</span><strong>${totals.rows}</strong></div>
+              <div class="mini-stat"><span>Jami go'sht</span><strong>${totals.meat.toLocaleString()} g</strong></div>
+              <div class="mini-stat"><span>Jami guruch</span><strong>${totals.rice.toLocaleString()} g</strong></div>
+              <div class="mini-stat"><span>Jami og'irlik</span><strong>${totals.total.toLocaleString()} g</strong></div>
+            </div>
+          </div></div>
+          <div class="panel"><div class="panel-body">
+            <div class="section-head" style="margin-bottom:10px;">
+              <div>
+                <h3 style="font-size:24px;">Tizim holati</h3>
+                <p>Uzoq muddat saqlanadigan, oq fonli, aniq va tushunarli boshqaruv.</p>
+              </div>
+            </div>
+            <div class="stats-grid" style="margin-top:8px;">
+              <div class="stat-card"><span>Asosiy kod</span><strong>SHAHZOD</strong></div>
+              <div class="stat-card"><span>Joriy oy kodi</span><strong>${state.data.settings.monthCodes[currentMonthKey] || '-'}</strong></div>
+              <div class="stat-card"><span>Tanlangan yil</span><strong>${state.currentYear}</strong></div>
+              <div class="stat-card"><span>Tanlangan oy</span><strong>${MONTHS.find(m => m.key === state.currentMonth)?.label || '-'}</strong></div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <h3>Filiallar</h3>
+            <p>Kerakli filialni bosing.</p>
+          </div>
+          <div class="row">
+            <button class="btn-soft" onclick="changeYear(-1)">Yil -</button>
+            <div class="pill">Yil: ${state.currentYear}</div>
+            <button class="btn-soft" onclick="changeYear(1)">Yil +</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          ${BRANCHES.map(branch => {
+            const s = branchSummary(branch);
+            return `
+              <div class="branch-card">
+                <button class="card-btn" onclick="openBranch('${branch.replace(/'/g, "\\'")}')">
+                  <div class="card-title">${branch}</div>
+                  <div class="card-desc">Filial ichida Zal va Dostavka bo'limlari mavjud.</div>
+                  <div class="pill-row">
+                    <span class="pill">To'ldirilgan: ${s.filled}</span>
+                    <span class="pill">Go'sht: ${s.meat.toLocaleString()} g</span>
+                    <span class="pill">Guruch: ${s.rice.toLocaleString()} g</span>
+                    <span class="pill">Umumiy: ${s.total.toLocaleString()} g</span>
+                  </div>
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${renderSecurityPanel()}
+      `;
+      showView('branches');
+    }
+
+    function openBranch(branch) {
+      state.currentBranch = branch;
+      state.currentCategory = null;
+      renderSections();
+      showView('sections');
+    }
+
+    function categorySummary(branch, category) {
+      const rows = getRows(branch, category, state.currentYear, state.currentMonth);
+      return {
+        count: rows.length,
+        meat: rows.reduce((s, r) => s + num(r.gusht), 0),
+        rice: rows.reduce((s, r) => s + num(r.guruch), 0),
+        total: rows.reduce((s, r) => s + num(r.umumiy), 0)
+      };
+    }
+
+    function renderSections() {
+      sectionsView.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h3>${state.currentBranch}</h3>
+            <p>${state.currentYear} yil, ${MONTHS.find(m => m.key === state.currentMonth)?.label} oyi uchun bo'limni tanlang.</p>
+          </div>
+          <div class="row">
+            <div class="pill">Yil: ${state.currentYear}</div>
+            <div class="pill">Oy: ${MONTHS.find(m => m.key === state.currentMonth)?.label}</div>
+          </div>
+        </div>
+        <div class="grid">
+          ${CATEGORIES.map(category => {
+            const s = categorySummary(state.currentBranch, category);
+            return `
+              <div class="category-card">
+                <button class="card-btn" onclick="openCategory('${category}')">
+                  <div class="card-title">${category}</div>
+                  <div class="card-desc">5 xil osh uchun shu oyga tegishli jadval.</div>
+                  <div class="pill-row">
+                    <span class="pill">Satrlar: ${s.count}</span>
+                    <span class="pill">Go'sht: ${s.meat.toLocaleString()} g</span>
+                    <span class="pill">Guruch: ${s.rice.toLocaleString()} g</span>
+                    <span class="pill">Umumiy: ${s.total.toLocaleString()} g</span>
+                  </div>
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openCategory(category) {
+      state.currentCategory = category;
+      renderTemplate();
+      showView('template');
+    }
+
+    function renderMonthSelector() {
+      return `
+        <div class="month-selector">
+          <div class="section-head" style="margin-bottom:0;">
+            <div>
+              <h3 style="font-size:22px;">Oy tanlash</h3>
+              <p>Bir yil davomida har oy alohida saqlanadi.</p>
+            </div>
+            <div class="row">
+              <button class="btn-soft" onclick="changeYear(-1)">Yil -</button>
+              <div class="pill">${state.currentYear}</div>
+              <button class="btn-soft" onclick="changeYear(1)">Yil +</button>
+            </div>
+          </div>
+          <div class="month-list">
+            ${MONTHS.map(month => `
+              <button class="month-chip ${state.currentMonth === month.key ? 'active' : ''}" onclick="selectMonth('${month.key}')">${month.label}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function currentSummary() {
+      const rows = getRows();
+      const meat = rows.reduce((s, r) => s + num(r.gusht), 0);
+      const rice = rows.reduce((s, r) => s + num(r.guruch), 0);
+      const total = rows.reduce((s, r) => s + num(r.umumiy), 0);
+      return { meat, rice, total, count: rows.length };
+    }
+
+    function renderTemplate() {
+      const rows = getRows();
+      const s = currentSummary();
+      templateView.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h3>${state.currentBranch} / ${state.currentCategory}</h3>
+            <p>Go'sht va guruch kiritilishi bilan umumiy og'irlik, go'sht foizi va guruch foizi avtomatik chiqadi. Ma'lumotlar 1 yil va undan keyin ham localStorage ichida saqlanib qoladi.</p>
+          </div>
+          <div class="pill-row">
+            <span class="status-pill"><span class="dot"></span> Avtomatik saqlanmoqda</span>
+            <span class="pill">Yil: ${state.currentYear}</span>
+            <span class="pill">Oy: ${MONTHS.find(m => m.key === state.currentMonth)?.label}</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          ${renderMonthSelector()}
+          <div class="sheet-top">
+            <div>
+              <h4>Asosiy jadval</h4>
+              <p>5 xil osh: Toy Osh, Samarqand Osh, Choyhona Osh, Buxoro Osh, Devzira Osh</p>
+            </div>
+            <div class="sheet-actions">
+              <button class="btn-soft" onclick="addExtraRow()">+ Yangi qator</button>
+              <button class="btn-soft" onclick="resetCurrentMonth()">♻ Shu oyni tozalash</button>
+              <button class="btn-blue" onclick="downloadPDF()">PDF yaratish</button>
+            </div>
+          </div>
+          <div class="table-area">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Sana</th>
+                  <th>Osh turi</th>
+                  <th>Go'sht (g)</th>
+                  <th>Guruch (g)</th>
+                  <th>Umumiy (g)</th>
+                  <th>Go'sht %</th>
+                  <th>Guruch %</th>
+                  <th>Izoh</th>
+                  <th>Amal</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((row, index) => `
+                  <tr>
+                    <td class="row-num">${index + 1}</td>
+                    <td><input class="cell-input" type="date" value="${row.sana || ''}" oninput="updateRow('${row.id}','sana',this.value)"></td>
+                    <td><input class="cell-input" type="text" value="${escapeHtml(row.nomi || '')}" oninput="updateRow('${row.id}','nomi',this.value)"></td>
+                    <td><input class="cell-input" type="number" min="0" step="1" value="${row.gusht || ''}" oninput="updateRow('${row.id}','gusht',this.value)"></td>
+                    <td><input class="cell-input" type="number" min="0" step="1" value="${row.guruch || ''}" oninput="updateRow('${row.id}','guruch',this.value)"></td>
+                    <td><input id="umumiy-${row.id}" class="cell-input readonly-cell" type="text" value="${row.umumiy || ''}" readonly></td>
+                    <td><input id="gushtFoiz-${row.id}" class="cell-input percent-cell" type="text" value="${row.gushtFoiz ? row.gushtFoiz + '%' : ''}" readonly></td>
+                    <td><input id="guruchFoiz-${row.id}" class="cell-input percent-cell" type="text" value="${row.guruchFoiz ? row.guruchFoiz + '%' : ''}" readonly></td>
+                    <td><input class="cell-input" type="text" value="${escapeHtml(row.izoh || '')}" oninput="updateRow('${row.id}','izoh',this.value)"></td>
+                    <td>
+                      <div class="row">
+                        <button class="mini-action" onclick="clearRow('${row.id}')">Tozalash</button>
+                        ${index >= 5 ? `<button class="btn-danger" style="padding:10px 12px; font-size:12px;" onclick="deleteRow('${row.id}')">O'chirish</button>` : ''}
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="footer-summary">
+            <div class="sum-box"><span>Jami qator</span><strong id="sum-count">${s.count}</strong></div>
+            <div class="sum-box"><span>Jami go'sht</span><strong id="sum-meat">${s.meat.toLocaleString()} g</strong></div>
+            <div class="sum-box"><span>Jami guruch</span><strong id="sum-rice">${s.rice.toLocaleString()} g</strong></div>
+            <div class="sum-box"><span>Jami og'irlik</span><strong id="sum-total">${s.total.toLocaleString()} g</strong></div>
+          </div>
+          <div class="excel-view">
+            <h5>Pastdagi saqlangan jadval (Excel uslubida)</h5>
+            <div class="excel-mini">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Sana</th>
+                    <th>Osh turi</th>
+                    <th>Go'sht</th>
+                    <th>Guruch</th>
+                    <th>Umumiy</th>
+                    <th>Go'sht %</th>
+                    <th>Guruch %</th>
+                    <th>Izoh</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((row, index) => `
+                    <tr>
+                      <td>${index + 1}</td>
+                      <td>${row.sana || '-'}</td>
+                      <td>${escapeHtml(row.nomi || '-')}</td>
+                      <td>${row.gusht || 0}</td>
+                      <td>${row.guruch || 0}</td>
+                      <td id="mini-total-${row.id}">${row.umumiy || 0}</td>
+                      <td id="mini-meatp-${row.id}">${row.gushtFoiz ? row.gushtFoiz + '%' : '0%'}</td>
+                      <td id="mini-ricep-${row.id}">${row.guruchFoiz ? row.guruchFoiz + '%' : '0%'}</td>
+                      <td>${escapeHtml(row.izoh || '-')}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function refreshLiveSummary() {
+      if (!state.currentBranch || !state.currentCategory) return;
+      const s = currentSummary();
+      const a = document.getElementById('sum-count');
+      const b = document.getElementById('sum-meat');
+      const c = document.getElementById('sum-rice');
+      const d = document.getElementById('sum-total');
+      if (a) a.textContent = s.count;
+      if (b) b.textContent = `${s.meat.toLocaleString()} g`;
+      if (c) c.textContent = `${s.rice.toLocaleString()} g`;
+      if (d) d.textContent = `${s.total.toLocaleString()} g`;
+    }
+
+    function updateRow(id, field, value) {
+      const row = getRows().find(r => r.id === id);
+      if (!row) return;
+      row[field] = value;
+      recalcRow(row);
+      const total = document.getElementById(`umumiy-${id}`);
+      const gfp = document.getElementById(`gushtFoiz-${id}`);
+      const rfp = document.getElementById(`guruchFoiz-${id}`);
+      const mt = document.getElementById(`mini-total-${id}`);
+      const mp = document.getElementById(`mini-meatp-${id}`);
+      const rp = document.getElementById(`mini-ricep-${id}`);
+      if (total) total.value = row.umumiy || '';
+      if (gfp) gfp.value = row.gushtFoiz ? row.gushtFoiz + '%' : '';
+      if (rfp) rfp.value = row.guruchFoiz ? row.guruchFoiz + '%' : '';
+      if (mt) mt.textContent = row.umumiy || 0;
+      if (mp) mp.textContent = row.gushtFoiz ? row.gushtFoiz + '%' : '0%';
+      if (rp) rp.textContent = row.guruchFoiz ? row.guruchFoiz + '%' : '0%';
+      autoSave(false);
+    }
+
+    function clearRow(id) {
+      const row = getRows().find(r => r.id === id);
+      if (!row) return;
+      row.sana = new Date().toISOString().slice(0, 10);
+      row.gusht = '';
+      row.guruch = '';
+      row.umumiy = '';
+      row.gushtFoiz = '';
+      row.guruchFoiz = '';
+      row.izoh = '';
+      autoSave(true);
+    }
+
+    function deleteRow(id) {
+      const rows = getRows();
+      if (rows.length <= 5) {
+        alert('Kamida 5 ta asosiy osh qatori qolishi kerak.');
+        return;
+      }
+      const i = rows.findIndex(r => r.id === id);
+      if (i >= 0) rows.splice(i, 1);
+      autoSave(true);
+    }
+
+    function addExtraRow() {
+      getRows().push({
+        id: crypto.randomUUID(),
+        sana: new Date().toISOString().slice(0, 10),
+        nomi: 'Yangi osh turi',
+        gusht: '',
+        guruch: '',
+        umumiy: '',
+        gushtFoiz: '',
+        guruchFoiz: '',
+        izoh: 'Qo\'lda qo\'shildi'
+      });
+      autoSave(true);
+    }
+
+    function resetCurrentMonth() {
+      state.data.records[state.currentBranch][state.currentCategory][state.currentYear][state.currentMonth] = createRows();
+      autoSave(true);
+    }
+
+    function selectMonth(monthKey) {
+      state.currentMonth = monthKey;
+      renderTemplate();
+    }
+
+    function changeYear(step) {
+      const next = state.currentYear + step;
+      if (!state.data.settings.years.includes(next)) state.data.settings.years.push(next);
+      state.data.settings.years.sort((a,b) => a-b);
+      ensureStructure(state.data);
+      state.currentYear = next;
+      persistData();
+      if (state.currentBranch && state.currentCategory) renderTemplate();
+      else if (state.currentBranch) renderSections();
+      else renderBranches();
+    }
+
+    function updateMonthCode(monthKey, value) {
+      state.data.settings.monthCodes[monthKey] = value.toUpperCase();
+      autoSave(false);
+    }
+
+    function goHome() {
+      state.currentBranch = null;
+      state.currentCategory = null;
+      renderBranches();
+      showView('branches');
+    }
+
+    function goBack() {
+      if (state.currentCategory) {
+        state.currentCategory = null;
+        renderSections();
+        showView('sections');
+      } else if (state.currentBranch) {
+        goHome();
+      }
+    }
+
+    function exportJSON() {
+      persistData();
+      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kamolon-osh-${state.currentYear}-${state.currentMonth}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadPDF() {
+      if (!state.currentBranch || !state.currentCategory) {
+        alert('PDF olish uchun filial va bo\'lim ichiga kiring.');
+        return;
+      }
+      const rows = getRows();
+      const monthLabel = MONTHS.find(m => m.key === state.currentMonth)?.label || state.currentMonth;
+      const s = currentSummary();
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+        doc.setFontSize(18);
+        doc.text('Kamolon Osh Gramovka Hisoboti', 14, 14);
+        doc.setFontSize(11);
+        doc.text(`Filial: ${state.currentBranch}`, 14, 22);
+        doc.text(`Bolim: ${state.currentCategory}`, 14, 28);
+        doc.text(`Yil/Oy: ${state.currentYear} / ${monthLabel}`, 14, 34);
+        doc.text(`Asosiy kod: SHAHZOD`, 14, 40);
+
+        doc.autoTable({
+          startY: 46,
+          head: [[
+            '#', 'Sana', 'Osh turi', 'Go\'sht (g)', 'Guruch (g)', 'Umumiy (g)', 'Go\'sht %', 'Guruch %', 'Izoh'
+          ]],
+          body: rows.map((r, i) => [
+            i + 1,
+            r.sana || '-',
+            r.nomi || '-',
+            r.gusht || 0,
+            r.guruch || 0,
+            r.umumiy || 0,
+            (r.gushtFoiz || '0.0') + '%',
+            (r.guruchFoiz || '0.0') + '%',
+            r.izoh || '-'
+          ]),
+          theme: 'grid',
+          styles: { fontSize: 9, cellPadding: 2.5 },
+          headStyles: { fillColor: [37, 99, 235] },
+          alternateRowStyles: { fillColor: [248, 250, 252] }
+        });
+
+        const finalY = doc.lastAutoTable.finalY + 8;
+        doc.setFontSize(11);
+        doc.text(`Jami qator: ${s.count}`, 14, finalY);
+        doc.text(`Jami go'sht: ${s.meat} g`, 70, finalY);
+        doc.text(`Jami guruch: ${s.rice} g`, 130, finalY);
+        doc.text(`Jami og'irlik: ${s.total} g`, 195, finalY);
+
+        doc.save(`kamolon-osh-${state.currentBranch}-${state.currentCategory}-${state.currentYear}-${state.currentMonth}.pdf`);
+      } catch (e) {
+        alert('PDF yaratishda xatolik bo\'ldi. Internet yoqilgan bo\'lsa qayta urinib ko\'ring.');
+        console.error(e);
+      }
+    }
+
+    function escapeHtml(v) {
+      return String(v)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    document.getElementById('showHintBtn').addEventListener('click', () => {
+      document.getElementById('loginMessage').style.color = '#2563eb';
+      document.getElementById('loginMessage').textContent = `Joriy oy kodi: ${state.data.settings.monthCodes[currentMonthKey] || '-'}`;
+    });
+    loginBtn.addEventListener('click', login);
+    logoutBtn.addEventListener('click', logout);
+    backBtn.addEventListener('click', goBack);
+    jsonBtn.addEventListener('click', exportJSON);
+    pdfBtn.addEventListener('click', downloadPDF);
+    quickPdfBtn.addEventListener('click', downloadPDF);
+
+    window.openBranch = openBranch;
+    window.openCategory = openCategory;
+    window.updateRow = updateRow;
+    window.clearRow = clearRow;
+    window.deleteRow = deleteRow;
+    window.addExtraRow = addExtraRow;
+    window.resetCurrentMonth = resetCurrentMonth;
+    window.selectMonth = selectMonth;
+    window.changeYear = changeYear;
+    window.updateMonthCode = updateMonthCode;
+    window.downloadPDF = downloadPDF;
+
+    sanitizeAll();
+    if (state.sessionLogged) showMainApp();
+  </script>
+</body>
+</html>
